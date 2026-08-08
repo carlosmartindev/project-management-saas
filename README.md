@@ -553,7 +553,7 @@ docker compose -f docker-compose.prod.yml exec backend alembic upgrade head
 | 3 | Frontend completo: React + TS + Tailwind, gating freemium, 13 tests Jest | ✅ |
 | 4 | Pruebas E2E con Cypress, guía de despliegue a producción | ✅ |
 
-Este es un buen punto de portafolio: cubre el ciclo completo de un SaaS
+Este es un buen punto del proyecto: cubre el ciclo completo de un SaaS
 freemium — desde el modelo de datos hasta un despliegue en producción con
 HTTPS, pasando por autenticación, pagos simulados, tiempo real, y tres
 niveles de testing (unitario, de integración y E2E).
