@@ -1,0 +1,69 @@
+services:
+  # ------------------------------------------------------------------
+  # Base de datos PostgreSQL
+  # ------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: saas_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: saas_user
+      POSTGRES_PASSWORD: saas_password_dev
+      POSTGRES_DB: saas_projects_db
+    ports:
+      - "5432:5432"
+    volumes:
+      # Volumen nombrado: persiste los datos aunque se borre el contenedor
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saas_user -d saas_projects_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ------------------------------------------------------------------
+  # Backend FastAPI
+  # ------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.backend
+    container_name: saas_backend
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://saas_user:saas_password_dev@db:5432/saas_projects_db
+    ports:
+      - "8000:8000"
+    volumes:
+      # Monta el código local dentro del contenedor -> hot reload sin reconstruir imagen
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ------------------------------------------------------------------
+  # Frontend React + Vite
+  # ------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.frontend
+    container_name: saas_frontend
+    restart: unless-stopped
+    env_file:
+      - ./frontend/.env
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      # Evita que node_modules del host (si existiera) pise el del contenedor
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+    driver: local

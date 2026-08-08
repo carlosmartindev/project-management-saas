@@ -1,0 +1,20 @@
+# Imagen base con tag exacto fijado (no usar "latest")
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copiamos primero package.json + lockfile para aprovechar la cache de Docker
+COPY package.json ./
+COPY package-lock.json* ./
+
+# npm ci exige un package-lock.json; si aún no existe, la primera vez
+# usamos npm install (ver Sección de comandos más abajo)
+RUN npm install
+
+# Copiamos el resto del código fuente
+COPY . .
+
+EXPOSE 5173
+
+# Vite necesita --host 0.0.0.0 para ser accesible fuera del contenedor
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
